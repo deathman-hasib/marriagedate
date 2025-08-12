@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Marriage Date — Shareable</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  :root{
+    --pink:#ff4d88;
+    --pink-2:#ff80b3;
+    --card:#fff;
+    --muted:#666;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Poppins",system-ui,Arial;
+    background: linear-gradient(180deg,#fff7fb 0%, #f0fbff 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+  .wrap{
+    width:100%;
+    max-width:920px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+    border-radius:20px;
+    box-shadow: 0 12px 40px rgba(20,20,40,0.08);
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .wrap::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+    opacity:0.12;
+    mix-blend-mode: multiply;
+    pointer-events:none;
+  }
+  header{ display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+  .logo{ width:72px; height:72px; border-radius:18px; background-image: url(self.jpg); background-size: cover; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:18px; box-shadow:0 6px 18px rgba(233, 122, 255, 0.904); }
+  h1{margin:0;font-size:1.35rem;color:#222}
+  p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+
+  .form{ display:flex; gap:10px; margin-top:18px; flex-wrap:nowrap; justify-content:center; max-width:520px; margin-left:auto; margin-right:auto; }
+  .field{ flex:1 1 180px; min-width:120px; }
+  label{font-size:0.85rem;color:var(--muted);display:block;margin-bottom:6px}
+  input[type="text"], input[type="number"]{ width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(200,0,80,0.06); box-shadow:inset 0 1px 0 rgba(0,0,0,0.02); font-size:1rem; transition: box-shadow 0.2s ease, transform 0.12s ease; }
+  input[type="text"]:focus, input[type="number"]:focus{ box-shadow: 0 0 8px rgba(255,77,136,0.16); outline:none; transform: translateY(-1px); }
+
+  .btn-row{ display:flex; gap:12px; justify-content:center; margin-top:16px; }
+  button.primary{ background: linear-gradient(90deg,var(--pink),var(--pink-2)); color:white;padding:12px 18px;border-radius:12px;border:0;font-weight:700; cursor:pointer; box-shadow: 0 8px 20px rgba(255,77,136,0.16); transition: transform .18s ease; }
+  button.primary:active{ transform:translateY(2px) }
+  button.ghost{ background:transparent;border:1px solid rgba(0,0,0,0.06);padding:10px 14px;border-radius:12px; cursor:pointer;color:var(--muted);font-weight:600; }
+
+  .result-card{ background:var(--card); border-radius:18px; padding:20px; box-shadow: 0 10px 30px rgba(15,20,40,0.06); display:none; text-align:center; position:relative; margin-top:28px; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .result-card.show{ display:block; animation:pop .36s ease both; }
+  @keyframes pop{ from{ transform:scale(.98); opacity:0 } to{ transform:scale(1); opacity:1 } }
+
+  .big-age{ font-size:2.4rem; font-weight:800; color:var(--pink); margin:6px 0; letter-spacing: -1px}
+  .sub{ color:var(--muted); margin:6px 0; font-weight:600 }
+  .tiny{ font-size:0.95rem;color:#444;margin-top:8px; }
+
+  .emoji { position:absolute; font-size:20px; user-select:none; pointer-events:none; opacity:0; transform:translateY(20px) scale(.95); animation: floatIn 2.6s forwards; }
+  @keyframes floatIn { 0%{opacity:0;transform:translateY(18px) scale(.85) rotate(0deg)} 30%{opacity:1;transform:translateY(0) scale(1.05) rotate(6deg)} 100%{opacity:0;transform:translateY(-90px) scale(1.35) rotate(30deg)} }
+
+  .controls { display:flex; gap:12px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .note-small { font-size:0.9rem; color:var(--muted); margin-top:8px; text-align:center; }
+
+  @media (max-width:720px){ .form{flex-direction:column; max-width: 100%;} .field{min-width: 100%;} .result-card{max-width: 100%;} }
+</style>
+</head>
+<body>
+
+<div class="wrap" role="main" aria-label="Marriage Date by Hasib">
+  <header>
+    <div class="logo" aria-hidden="true">Pk</div>
+    <div>
+      <h1>Marriage Date</h1>
+      <p class="lead">দেখে নাও — তোমার কয় বছর বয়সে বিয়ে হতে পারে 😉</p>
+    </div>
+  </header>
+
+  <form class="form" onsubmit="return false" aria-label="Enter name and age">
+    <div class="field">
+      <label for="name">নাম</label>
+      <input id="name" type="text" placeholder="নাম — উদাহরণ: রিয়া" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="age">বয়স (বছর)</label>
+      <input id="age" type="number" min="5" max="120" placeholder="উদাহরণ: 24" />
+    </div>
+    <div style="align-self:end;">
+      <button id="checkBtn" class="primary">Check</button>
+    </div>
+  </form>
+
+  <div id="result" class="result-card" aria-live="polite" role="status" tabindex="0">
+    <div id="greeting" style="font-weight:700;color:#222;font-size:1.05rem;"></div>
+    <div id="marryAge" class="big-age"></div>
+    <div id="whenText" class="sub"></div>
+    <div id="deltaText" class="tiny"></div>
+    <div class="screenshot-footer" id="screenshotFooter" style="display:none;">Marriage Date • Hasibul Hasan</div>
+  </div>
+
+  <div class="controls" id="controls" style="display:none;">
+    <button id="saveBtn" class="primary">Save Screenshot 💾</button>
+    <button id="shareBtn" class="primary">Share to Story 🔁</button>
+    <button id="resetBtn" class="ghost">New Try</button>
+  </div>
+
+  <div class="note-small">Mobile-এ Web Share API ভালো কাজ করে — না করলে ডাউনলোড করে চাইলে স্টোরিতে আপলোড করো।</div>
+</div>
+
+<script>
+  const el = id => document.getElementById(id);
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  const nameInput = el('name'), ageInput = el('age'), checkBtn = el('checkBtn');
+  const result = el('result'), greeting = el('greeting'), marryAgeEl = el('marryAge');
+  const whenText = el('whenText'), deltaText = el('deltaText');
+  const saveBtn = el('saveBtn'), shareBtn = el('shareBtn'), resetBtn = el('resetBtn');
+  const controls = el('controls');
+
+  let lastData = null;
+
+  function floatEmojis(chars, count=8){
+    for(let i=0;i<count;i++){
+      const d = document.createElement('div');
+      d.className='emoji';
+      d.textContent = chars[Math.floor(Math.random()*chars.length)];
+      d.style.left = (5 + Math.random()*90) + '%';
+      d.style.bottom = (10 + Math.random()*40) + 'px';
+      d.style.fontSize = (18 + Math.random()*28) + 'px';
+      d.style.animationDelay = (i*0.12) + 's';
+      document.body.appendChild(d);
+      setTimeout(()=> d.remove(), 3000 + Math.random()*1500);
+    }
+  }
+
+  // Build an off-DOM 9:16 card and return a Blob (png)
+  async function build9x16Blob(data){
+    const W = 720; // high-res width for better quality (9:16 -> 720x1280)
+    const H = 1280;
+    const card = document.createElement('div');
+    card.style.width = W + 'px';
+    card.style.height = H + 'px';
+    card.style.padding = '80px 60px';
+    card.style.borderRadius = '24px';
+    card.style.background = '#fffdfc';
+    card.style.position = 'relative';
+    card.style.boxShadow = '0 18px 50px rgba(20,20,40,0.08)';
+    card.style.fontFamily = "'Poppins', sans-serif";
+    card.style.color = '#222';
+    card.style.textAlign = 'center';
+    card.style.overflow = 'hidden';
+    card.style.backgroundImage = "url('https://www.transparenttextures.com/patterns/diagmonds.png')";
+    card.style.backgroundSize = '360px';
+    card.style.backgroundRepeat = 'repeat';
+
+    const emojiBg = document.createElement('div');
+    emojiBg.style.position = 'absolute';
+    emojiBg.style.top = '50%';
+    emojiBg.style.left = '50%';
+    emojiBg.style.transform = 'translate(-50%,-50%)';
+    emojiBg.style.fontSize = '160px';
+    emojiBg.style.opacity = '0.06';
+    emojiBg.style.userSelect = 'none';
+    emojiBg.style.pointerEvents = 'none';
+    emojiBg.style.lineHeight = '1';
+    emojiBg.style.whiteSpace = 'nowrap';
+    emojiBg.textContent = '💍🎉☕😉😍';
+    card.appendChild(emojiBg);
+
+    const title = document.createElement('div');
+    title.textContent = 'Marriage Date';
+    title.style.fontWeight = '800';
+    title.style.color = 'var(--pink)';
+    title.style.fontSize = '40px';
+    title.style.marginBottom = '24px';
+    card.appendChild(title);
+
+    const nameLine = document.createElement('div');
+    nameLine.textContent = data.name;
+    nameLine.style.fontSize = '28px';
+    nameLine.style.fontWeight = '700';
+    nameLine.style.marginBottom = '12px';
+    card.appendChild(nameLine);
+
+    const ageLine = document.createElement('div');
+    ageLine.innerHTML = `<div style="font-size:120px;font-weight:900;color:var(--pink);margin:22px 0">${data.marryAge}</div><div style="font-size:22px;font-weight:700;color:#444">বছর</div>`;
+    card.appendChild(ageLine);
+
+    const whenLine = document.createElement('div');
+    whenLine.textContent = `${data.when} — ${data.deltaHuman}`;
+    whenLine.style.fontSize = '22px';
+    whenLine.style.color = '#444';
+    whenLine.style.marginTop = '16px';
+    card.appendChild(whenLine);
+
+    const footer = document.createElement('div');
+    footer.textContent = 'Marriage Date • Hasibul Hasan';
+    footer.style.position = 'absolute';
+    footer.style.left = '50%';
+    footer.style.transform = 'translateX(-50%)';
+    footer.style.bottom = '28px';
+    footer.style.fontSize = '16px';
+    footer.style.color = '#aaa';
+    footer.style.fontWeight = '600';
+    card.appendChild(footer);
+
+    // append off DOM for rendering
+    document.body.appendChild(card);
+    try {
+      const canvas = await html2canvas(card, {scale: 1.6, backgroundColor: null, useCORS: true});
+      return new Promise((res) => {
+        canvas.toBlob((blob) => {
+          res(blob);
+        }, 'image/png', 0.92);
+      });
+    } finally {
+      document.body.removeChild(card);
+    }
+  }
+
+  checkBtn.addEventListener('click', async () => {
+    const nm = (nameInput.value || '').trim() || 'তুমি';
+    const ageVal = parseInt(ageInput.value, 10);
+    if(!ageVal || ageVal < 5 || ageVal > 120){
+      alert('দয়া করে সঠিক বয়স (5–120) লিখো।');
+      ageInput.focus();
+      return;
+    }
+
+    const addYears = randInt(2,30);
+    const addMonths = randInt(0,11);
+    const marryAge = ageVal + addYears;
+
+    const now = new Date();
+    const futureYear = now.getFullYear() + addYears + Math.floor((now.getMonth() + addMonths)/12);
+    const futureMonthIndex = (now.getMonth() + addMonths) % 12;
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const futureMonthName = monthNames[futureMonthIndex];
+
+    const yearsText = addYears + Math.floor((now.getMonth() + addMonths) / 12);
+    const monthsText = (now.getMonth() + addMonths) % 12;
+    const deltaHuman = `${yearsText} বছর ${monthsText} মাস পরে`;
+
+    greeting.textContent = `${nm}, তোমার বিয়ের বয়স:`;
+    marryAgeEl.textContent = `${marryAge} বছর`;
+    whenText.textContent = `সম্ভাব্য সময়: ${futureMonthName} ${futureYear}`;
+    deltaText.textContent = `${deltaHuman} — (added ${addYears}yrs ${addMonths}mo )`;
+    result.classList.add('show');
+    result.focus();
+
+    lastData = { name: nm, marryAge, when: `${futureMonthName} ${futureYear}`, deltaHuman, added:{years:addYears, months:addMonths} };
+
+    controls.style.display = 'flex';
+    floatEmojis(['💍','🎉','☕','😉','😍'], 8);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    result.classList.remove('show');
+    controls.style.display = 'none';
+    nameInput.value = '';
+    ageInput.value = '';
+    lastData = null;
+    nameInput.focus();
+  });
+
+  // Save (download) screenshot (9:16)
+  saveBtn.addEventListener('click', async () => {
+    if(!lastData){ alert('প্রথমে Check করো।'); return; }
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Preparing...';
+    try {
+      const blob = await build9x16Blob(lastData);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `marriage_date_${(lastData.name||'user').replace(/\s+/g,'_')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch(e){
+      alert('Screenshot নেওয়ায় সমস্যা হয়েছে: ' + e);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Screenshot 💾';
+    }
+  });
+
+  // Share to story (attempt Web Share API with files; fallback to download + share links)
+  shareBtn.addEventListener('click', async () => {
+    if(!lastData){ alert('প্রথমে Check করো।'); return; }
+    shareBtn.disabled = true;
+    shareBtn.textContent = 'Preparing share...';
+    try {
+      const blob = await build9x16Blob(lastData);
+      const fileName = `marriage_date_${(lastData.name||'user').replace(/\s+/g,'_')}.png`;
+      const file = new File([blob], fileName, { type:'image/png' });
+
+      // If navigator.canShare with files is supported, prefer that
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Marriage Date',
+            text: `${lastData.name} — সম্ভাব্য বিয়ের বয়স: ${lastData.marryAge} বছর • ${lastData.when}`,
+          });
+          // success or user cancelled
+          shareBtn.textContent = 'Shared!';
+          setTimeout(()=> shareBtn.textContent = 'Share to Story 🔁', 1500);
+          return;
+        } catch(err){
+          // fall through to fallback
+          console.warn('navigator.share failed:', err);
+        }
+      }
+
+      // Some browsers (mobile Chrome) support navigator.share but not canShare; try anyway
+      if(navigator.share){
+        try {
+          // Note: some browsers ignore files here — but try
+          await navigator.share({
+            files: [file],
+            title: 'Marriage Date',
+            text: `${lastData.name} — সম্ভাব্য বিয়ের বয়স: ${lastData.marryAge} বছর • ${lastData.when}`,
+          });
+          shareBtn.textContent = 'Shared!';
+          setTimeout(()=> shareBtn.textContent = 'Share to Story 🔁', 1500);
+          return;
+        } catch(err){
+          console.warn('navigator.share (no canShare) failed:', err);
+        }
+      }
+
+      // Fallback: trigger download and offer quick share links (WhatsApp / Twitter)
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      // open WhatsApp share link with text (can't attach image automatically)
+      const text = encodeURIComponent(`${lastData.name} — সম্ভাব্য বিয়ের বয়স: ${lastData.marryAge} বছর • ${lastData.when}\n(ছবি ডাউনলোড করে স্টোরিতে আপলোড করো)`);
+
+      // show quick chooser via window.confirm / open
+      const openQuick = confirm('Direct share সম্ভব হলো না। ইমেজ ডাউনলোড করা হয়েছে। এখন WhatsApp এ শেয়ার করতে চাও? (তথ্য ও লিংক যাবে, ইমেজ না)');
+
+      if(openQuick){
+        // WhatsApp (web)
+        const wa = 'https://wa.me/?text=' + text;
+        window.open(wa, '_blank');
+      } else {
+        alert('ইমেজ ডাউনলোড হয়েছে। Instagram/Facebook/Stories এ আপলোড করে শেয়ার করতে পারো।');
+      }
+
+    } catch(e){
+      alert('Share করতে সমস্যা হয়েছে: ' + e);
+      console.error(e);
+    } finally {
+      shareBtn.disabled = false;
+      shareBtn.textContent = 'Share to Story 🔁';
+    }
+  });
+
+  // allow enter to trigger check
+  ageInput.addEventListener('keydown', e => { if(e.key === 'Enter') checkBtn.click(); });
+
+  // prevent form submit reload
+  document.querySelector('form').addEventListener('submit', e => e.preventDefault());
+</script>
+
+</body>
+</html>
